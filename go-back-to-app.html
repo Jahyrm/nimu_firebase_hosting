@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Volviendo a la app</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --secondary: #60a5fa;
+            --background: #f3f4f6;
+            --text: #111827;
+            --muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .card {
+            background: white;
+            max-width: 520px;
+            width: 100%;
+            padding: 40px 32px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        p {
+            margin: 0 0 20px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .countdown {
+            font-size: 14px;
+            color: var(--muted);
+            margin-top: 16px;
+        }
+
+        .countdown strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.2s ease, transform 0.2s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .footer {
+            margin-top: 24px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="icon" id="icon">🔄</div>
+        <h1 id="title">Abriendo app...</h1>
+        <p id="message">
+            Estamos intentando abrir la aplicación Nimus en tu dispositivo.
+        </p>
+
+        <div class="countdown">
+            Si la app no se abre automáticamente, serás redirigido en <strong id="countdown">5</strong> segundos.
+        </div>
+
+        <button class="btn" id="manualRedirect" style="display: none;">Ir a nimuapp.com</button>
+
+        <div class="footer">
+            Si no tienes la aplicación instalada, será redirigido automáticamente.
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const DEEP_LINK_SCHEME = "nimus://";
+            const REDIRECT_URL = "https://nimuapp.com";
+            const REDIRECT_TIMEOUT = 5000; // 5 segundos
+            let redirectTriggered = false;
+
+            // Obtener parámetros de la URL para personalizar el deep link si es necesario
+            const params = new URLSearchParams(window.location.search);
+            const path = params.get("path") || "";
+            const queryString = params.get("query") || "";
+
+            const deepLink = DEEP_LINK_SCHEME + (path ? path : "");
+
+            // Intentar abrir la app con el deep link
+            function attemptDeepLink() {
+                // Crear un iframe para intentar el deep link
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.src = deepLink;
+                document.body.appendChild(iframe);
+
+                // Limpiar el iframe después de un tiempo
+                setTimeout(() => {
+                    document.body.removeChild(iframe);
+                }, 100);
+            }
+
+            // Redirigir a la URL alternativa
+            function redirect() {
+                if (!redirectTriggered) {
+                    redirectTriggered = true;
+                    window.location.href = REDIRECT_URL;
+                }
+            }
+
+            // Intentar el deep link
+            attemptDeepLink();
+
+            // Configurar el contador de redirección
+            let secondsLeft = 5;
+            const countdownElement = document.getElementById('countdown');
+            const manualRedirectBtn = document.getElementById('manualRedirect');
+
+            const countdownInterval = setInterval(() => {
+                secondsLeft--;
+                countdownElement.textContent = secondsLeft;
+
+                if (secondsLeft === 0) {
+                    clearInterval(countdownInterval);
+                    redirect();
+                }
+            }, 1000);
+
+            // Mostrar botón manual si el usuario quiere redirigirse antes
+            manualRedirectBtn.addEventListener('click', () => {
+                clearInterval(countdownInterval);
+                redirect();
+            });
+
+            // Mostrar el botón manual después de 2 segundos para que el usuario pueda hacer clic si lo desea
+            setTimeout(() => {
+                manualRedirectBtn.style.display = 'inline-block';
+            }, 2000);
+
+            // Si la página pierde el foco (la app probablemente se abrió), no redirigir
+            let pageHasFocus = true;
+
+            window.addEventListener('blur', () => {
+                pageHasFocus = false;
+                clearInterval(countdownInterval);
+            });
+
+            window.addEventListener('focus', () => {
+                pageHasFocus = true;
+            });
+        })();
+    </script>
+
+</body>
+
+</html>
