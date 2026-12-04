@@ -118,14 +118,14 @@
         <div class="icon" id="icon">🔄</div>
         <h1 id="title">Abriendo app...</h1>
         <p id="message">
-            Estamos intentando abrir la aplicación Nimus en tu dispositivo.
+            Estamos intentando abrir la aplicación NimuApp en tu dispositivo.
         </p>
 
         <div class="countdown">
             Si la app no se abre automáticamente, serás redirigido en <strong id="countdown">5</strong> segundos.
         </div>
 
-        <button class="btn" id="manualRedirect" style="display: none;">Ir a nimuapp.com</button>
+        <button class="btn" id="manualRedirect" style="display: none; visibility: hidden;">Ir a nimuapp.com</button>
 
         <div class="footer">
             Si no tienes la aplicación instalada, será redirigido automáticamente.
@@ -134,47 +134,9 @@
 
     <script>
         (function () {
-            const DEEP_LINK_SCHEME = "nimus://";
             const REDIRECT_URL = "https://nimuapp.com";
-            const REDIRECT_TIMEOUT = 5000; // 5 segundos
-            let redirectTriggered = false;
-
-            // Obtener parámetros de la URL para personalizar el deep link si es necesario
-            const params = new URLSearchParams(window.location.search);
-            const path = params.get("path") || "";
-            const queryString = params.get("query") || "";
-
-            const deepLink = DEEP_LINK_SCHEME + (path ? path : "");
-
-            // Intentar abrir la app con el deep link
-            function attemptDeepLink() {
-                // Crear un iframe para intentar el deep link
-                const iframe = document.createElement('iframe');
-                iframe.style.display = 'none';
-                iframe.src = deepLink;
-                document.body.appendChild(iframe);
-
-                // Limpiar el iframe después de un tiempo
-                setTimeout(() => {
-                    document.body.removeChild(iframe);
-                }, 100);
-            }
-
-            // Redirigir a la URL alternativa
-            function redirect() {
-                if (!redirectTriggered) {
-                    redirectTriggered = true;
-                    window.location.href = REDIRECT_URL;
-                }
-            }
-
-            // Intentar el deep link
-            attemptDeepLink();
-
-            // Configurar el contador de redirección
             let secondsLeft = 5;
             const countdownElement = document.getElementById('countdown');
-            const manualRedirectBtn = document.getElementById('manualRedirect');
 
             const countdownInterval = setInterval(() => {
                 secondsLeft--;
@@ -182,32 +144,9 @@
 
                 if (secondsLeft === 0) {
                     clearInterval(countdownInterval);
-                    redirect();
+                    window.location.href = REDIRECT_URL;
                 }
             }, 1000);
-
-            // Mostrar botón manual si el usuario quiere redirigirse antes
-            manualRedirectBtn.addEventListener('click', () => {
-                clearInterval(countdownInterval);
-                redirect();
-            });
-
-            // Mostrar el botón manual después de 2 segundos para que el usuario pueda hacer clic si lo desea
-            setTimeout(() => {
-                manualRedirectBtn.style.display = 'inline-block';
-            }, 2000);
-
-            // Si la página pierde el foco (la app probablemente se abrió), no redirigir
-            let pageHasFocus = true;
-
-            window.addEventListener('blur', () => {
-                pageHasFocus = false;
-                clearInterval(countdownInterval);
-            });
-
-            window.addEventListener('focus', () => {
-                pageHasFocus = true;
-            });
         })();
     </script>
 
